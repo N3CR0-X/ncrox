@@ -22,37 +22,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
           KEY: ${{ inputs.key }}
           CYCLES: ${{ inputs.cycles }}
-        run: |
-          cat > v.py <<'PY'
-          import asyncio, re, urllib.request, os, random
-          S=int(os.environ["SHARD"])
-          SRC=["https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt",
-               "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt",
-               "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/http/data.txt",
-               "https://raw.githubusercontent.com/zloi-user/hideip.me/main/http.txt",
-               "https://raw.githubusercontent.com/roosterkid/openproxylist/main/HTTPS_RAW.txt",
-               "https://raw.githubusercontent.com/sunilgain/freeproxy/main/http.txt",
-               "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&protocol=http&proxy_format=ipport&format=text"]
-          P=[]
-          for u in SRC:
-              try:
-                  P+=re.findall(r"\d+\.\d+\.\d+\.\d+:\d+", urllib.request.urlopen(u,timeout=30).read().decode())
-              except Exception: pass
-          P=sorted(set(P)); random.shuffle(P); P=P[S::20]
-          ok=[]; sem=asyncio.Semaphore(600)
-          async def t(p):
-              h,_,pt=p.partition(":")
-              async with sem:
-                  try:
-                      r,w=await asyncio.wait_for(asyncio.open_connection(h,int(pt)),3)
-                      w.close(); ok.append(p)
-                  except Exception: pass
-          async def main():
-              await asyncio.gather(*[t(p) for p in P])
-              open("live.txt","w").write("\n".join(ok))
-              print(f"[shard {S}] candidatos={len(P)} abertos={len(ok)}",flush=True)
-          asyncio.run(main())
-          PY
+        run:    
           cat > a.py <<'PY'
           import asyncio, random, aiohttp, collections, os
           K=os.environ["KEY"]
